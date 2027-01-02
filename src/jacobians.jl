@@ -1200,9 +1200,9 @@ function finite_difference_jacobian!(
                 tmp = norm(x2)
                 epsilon = compute_epsilon(Val(:central), sqrt(tmp), relstep, absstep, dir)
                 @. x1 = x1 + epsilon * (_color == color_i)
-                @. x = x - epsilon * (_color == color_i)
+                @. x2 = x - epsilon * (_color == color_i)
                 f(fx1, x1)
-                f(fx, x)
+                f(fx, x2)
                 @. vfx1 = (vfx1 - vfx) / 2epsilon
                 if ArrayInterface.fast_scalar_indexing(x1)
                     if sparseCSC_common_sparsity
@@ -1215,8 +1215,7 @@ function finite_difference_jacobian!(
                     fast_jacobian_setindex!(
                         J, rows_index, cols_index, _color, color_i, vfx1)
                 end
-                @. x1 = x1 - epsilon * (_color == color_i)
-                @. x = x + epsilon * (_color == color_i)
+                copyto!(x1, x)
             end
         end
     elseif fdtype==Val(:complex) && returntype<:Real

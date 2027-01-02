@@ -183,3 +183,13 @@ end
 end
 
 end  # outer testset
+
+@testset "Colored central differences preserve the input" begin
+    x = [1.0e10, 1.0e-18]
+    original = copy(x)
+    J = spdiagm(ones(2))
+    cache = FiniteDiff.JacobianCache(x, Val(:central); colorvec = [1, 1], sparsity = J)
+    FiniteDiff.finite_difference_jacobian!(J, copyto!, x, cache)
+    @test x == original
+    @test J ≈ I atol=1e-5
+end
